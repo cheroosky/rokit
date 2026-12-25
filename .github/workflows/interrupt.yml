@@ -1,0 +1,18 @@
+name: interrupt
+on: push
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: bash
+        run: |
+          cargo build --locked --example interrupt
+          cp target/debug/examples/interrupt.exe new.exe
+          git checkout c8f279983046739d3a80a2d5fe976da08d26add7 -- lib Cargo.toml Cargo.lock
+          cargo build --locked --example interrupt
+          cp target/debug/examples/interrupt.exe old.exe
+          python ci/go.py ./old.exe old
+          python ci/go.py ./new.exe new
